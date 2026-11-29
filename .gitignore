@@ -1,0 +1,11 @@
+.DS_Store
+# Xcode project is generated from apps/ios/project.yml
+apps/ios/*.xcodeproj
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+*.xcresult
+.env
+.env.*
+!.env.example
