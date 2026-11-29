@@ -381,8 +381,10 @@ public actor InMemoryChoreScoreService: ChoreScoreService {
 
     public func rewards() async throws -> [Reward] {
         let me = try actor()
+        let home = try currentHousehold()
         return store.rewards
             .filter { $0.householdID == me.householdID && $0.isActive }
+            .filter { $0.pack == nil || home.enabledPacks.contains($0.pack!) }
             .filter { me.role.isAdmin || $0.isEligible(me) }
             .sorted { $0.cost < $1.cost }
     }
@@ -396,6 +398,18 @@ public actor InMemoryChoreScoreService: ChoreScoreService {
         guard !reward.name.isEmpty, reward.name.count <= 80 else { throw ChoreScoreError.validation("Give the reward a short name.") }
         guard (1...100_000).contains(reward.cost) else { throw ChoreScoreError.validation("Cost must be between 1 and 100,000 points.") }
         if let quantity = reward.quantityRemaining, quantity < 0 { throw ChoreScoreError.validation("Quantity can't be negative.") }
+        if let pack = reward.pack {
+            let home = try currentHousehold()
+            guard pack.allowedModes.contains(home.mode), home.enabledPacks.contains(pack) else {
+                throw ChoreScoreError.forbidden("That reward pack isn't available on this board.")
+            }
+            reward.adultsOnly = true
+        }
+        if let offeredBy = reward.offeredByMemberID {
+            guard store.members.contains(where: { $0.id == offeredBy && $0.householdID == me.householdID && !$0.isChild }) else {
+                throw ChoreScoreError.validation("Only an adult on this board can offer a partner reward.")
+            }
+        }
         if let index = store.rewards.firstIndex(where: { $0.id == reward.id }) {
             guard store.rewards[index].householdID == me.householdID else { throw ChoreScoreError.notFound }
             reward.version = store.rewards[index].version + 1
@@ -424,6 +438,7 @@ public actor InMemoryChoreScoreService: ChoreScoreService {
             throw ChoreScoreError.notFound
         }
         let reward = store.rewards[rewardIndex]
+        if let pack = reward.pack, try !currentHousehold().enabledPacks.contains(pack) { throw ChoreScoreError.notFound }
         guard Permissions.canRequest(me, reward: reward) else { throw ChoreScoreError.forbidden("This reward isn't available to you.") }
         guard reward.cost == expectedCost else { throw ChoreScoreError.conflict("The cost of this reward changed to \(reward.cost) points.") }
         if let quantity = reward.quantityRemaining, quantity <= 0 { throw ChoreScoreError.conflict("This reward is all claimed for now.") }

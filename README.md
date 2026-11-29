@@ -14,7 +14,7 @@ The Supabase backend and the web portal come next.
 | `apps/ios/` | SwiftUI app (iOS 17+). Xcode project is generated from `project.yml`. |
 | `packages/ChoreScoreKit/` | Domain models, permissions, the `ChoreScoreService` boundary, the in-memory demo backend, and tests. |
 | `packages/design-tokens/` | Canonical brand tokens shared by iOS and (later) web. |
-| `docs/` | Architecture and decision log. |
+| `docs/` | Architecture, roadmap (including couples mode) and decision log. |
 
 ## Run it (Mac with Xcode 15 or newer)
 

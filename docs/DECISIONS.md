@@ -12,5 +12,6 @@ Traceability: Chore Score Master Brand and Product Blueprint v1.0 (Nov 2026).
 | 7 | 2026-11-29 | Demo sign-in = choose a sample profile. Sign in with Apple and email arrive with Supabase. | Proposed |
 | 8 | 2026-11-29 | Reward goal stored on device for now (P1 feature, kept small). | Proposed |
 | 5 | 2026-11-29 | Dark-mode tints for success/error/reward in tokens.json are proposals pending contrast checks. | Proposed |
+| 9 | 2026-11-29 | Couples mode with partner offers and an opt-in, non-explicit "After Dark" pack is planned for M3 (docs/ROADMAP.md). Model hooks added now. Not in the MVP. | Approved by Kevin |
 
 Open owner items from blueprint section 31: launch geography, child age bands, consent provider, legal entity, domain, support contact, Apple Developer account, photo proof.

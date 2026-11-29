@@ -2,6 +2,18 @@ import Foundation
 
 // MARK: - Identity and membership (blueprint sections 07 and 21)
 
+/// Opt-in reward packs. Roadmap only: no pack content ships in the MVP.
+public enum ContentPack: String, Codable, CaseIterable, Sendable {
+    /// Playful, non-explicit partner rewards. Couple boards only, adults only, off by default.
+    case couplesAfterDark
+
+    public var allowedModes: [HouseholdMode] {
+        switch self {
+        case .couplesAfterDark: return [.couple]
+        }
+    }
+}
+
 public enum HouseholdMode: String, Codable, CaseIterable, Sendable, Identifiable {
     case family, couple, individual
     public var id: String { rawValue }
@@ -53,6 +65,8 @@ public struct Household: Identifiable, Codable, Hashable, Sendable {
     public var adultsCanApprove: Bool
     /// Self-approval of one's own tasks. Defaults to on for individual boards only.
     public var selfApprovalAllowed: Bool
+    /// Optional reward packs. All off by default. See docs/ROADMAP.md (couples mode).
+    public var enabledPacks: [ContentPack] = []
 
     public init(id: UUID = UUID(), name: String, mode: HouseholdMode, timeZoneID: String = TimeZone.current.identifier,
                 adultsCanApprove: Bool = false, selfApprovalAllowed: Bool? = nil) {
@@ -384,6 +398,10 @@ public struct Reward: Identifiable, Codable, Hashable, Sendable {
     public var fulfillmentNotes: String
     public var isActive: Bool
     public var version: Int
+    /// Set when the reward belongs to an opt-in pack. Pack rewards are adults-only and hidden unless the pack is on.
+    public var pack: ContentPack? = nil
+    /// Partner-to-partner reward: the member who offers it. They can't redeem their own offer.
+    public var offeredByMemberID: UUID? = nil
 
     public init(id: UUID = UUID(), householdID: UUID, name: String, details: String = "", category: RewardCategory, cost: Int,
                 eligibleMemberIDs: [UUID]? = nil, adultsOnly: Bool = false, quantityRemaining: Int? = nil,
@@ -404,7 +422,8 @@ public struct Reward: Identifiable, Codable, Hashable, Sendable {
 
     public func isEligible(_ member: Member) -> Bool {
         guard isActive, member.householdID == householdID else { return false }
-        if adultsOnly && member.isChild { return false }
+        if (adultsOnly || pack != nil) && member.isChild { return false }
+        if offeredByMemberID == member.id { return false }
         if let ids = eligibleMemberIDs, !ids.contains(member.id) { return false }
         return true
     }

@@ -283,6 +283,25 @@ final class CoreLoopTests: XCTestCase {
         await assertCode("UNAUTHENTICATED") { _ = try await self.service.signIn(memberID: self.member("Riley").id) }
     }
 
+    func testRewardPacksAreRefusedOutsideEnabledCoupleBoards() async throws {
+        try await signIn("Alex")
+        var reward = Reward(householdID: UUID(), name: "Pack reward", category: .custom, cost: 100)
+        reward.pack = .couplesAfterDark
+        await assertCode("FORBIDDEN") { _ = try await self.service.saveReward(reward) }
+    }
+
+    func testPartnerCannotRedeemTheirOwnOffer() async throws {
+        let alex = try await signIn("Alex")
+        var offer = Reward(householdID: UUID(), name: "Breakfast in bed", category: .custom, cost: 100)
+        offer.offeredByMemberID = alex.id
+        let saved = try await service.saveReward(offer)
+        await assertCode("FORBIDDEN") {
+            _ = try await self.service.requestRedemption(rewardID: saved.id, expectedCost: saved.cost, idempotencyKey: "own")
+        }
+        try await signIn("Jordan")
+        _ = try await service.requestRedemption(rewardID: saved.id, expectedCost: saved.cost, idempotencyKey: "partner")
+    }
+
     func testGoalCalculatorMatchesBlueprintExample() {
         let estimate = GoalEstimate.calculate(available: 1_200, target: 3_000, weeklyRate: 350)
         XCTAssertEqual(estimate.remaining, 1_800)
