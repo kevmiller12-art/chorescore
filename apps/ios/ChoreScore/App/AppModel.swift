@@ -15,7 +15,11 @@ final class AppModel {
 
     enum LoadState: Equatable { case idle, loading, loaded, failed(String) }
 
-    let service: any ChoreScoreService
+    private(set) var service: any ChoreScoreService
+    /// The live service, kept so the person can leave the demo and come back to their account.
+    private let liveService: (any ChoreScoreService)?
+    var isAuthenticated = false
+    var isBootstrapping = true
 
     var me: Member?
     var household: Household?
@@ -34,7 +38,10 @@ final class AppModel {
 
     init(service: any ChoreScoreService) {
         self.service = service
+        self.liveService = service.isDemo ? nil : service
     }
+
+    var hasLiveBackend: Bool { liveService != nil }
 
     // MARK: Derived
 
@@ -81,6 +88,84 @@ final class AppModel {
         UserDefaults.standard.set(reward?.id.uuidString, forKey: "goal.\(me.id)")
         // Touch an observed property so the board updates.
         rewards = rewards
+    }
+
+    // MARK: Account
+
+    /// Restores a saved sign-in and the last opened board.
+    func bootstrap() async {
+        defer { isBootstrapping = false }
+        isAuthenticated = await service.isAuthenticated()
+        guard isAuthenticated, !service.isDemo else { return }
+        if let member = try? await service.currentMember() {
+            me = member
+            loadState = .loading
+            await refresh()
+        }
+    }
+
+    func sendCode(to email: String) async -> Bool {
+        do {
+            try await service.sendEmailCode(to: email)
+            return true
+        } catch {
+            show(error)
+            return false
+        }
+    }
+
+    func verify(email: String, code: String) async -> Bool {
+        do {
+            try await service.verifyEmailCode(email: email, code: code)
+            isAuthenticated = true
+            return true
+        } catch {
+            show(error)
+            return false
+        }
+    }
+
+    func pairChild(code: String) async {
+        do {
+            me = try await service.pairChildDevice(code: code)
+            isAuthenticated = true
+            loadState = .loading
+            await refresh()
+            show(BrandCopy.welcome)
+        } catch {
+            show(error)
+        }
+    }
+
+    func acceptInvite(code: String, name: String) async -> Bool {
+        do {
+            me = try await service.acceptInvitation(code: code, displayName: name)
+            loadState = .loading
+            await refresh()
+            show("You're on the board. \(BrandCopy.welcome)")
+            return true
+        } catch {
+            show(error)
+            return false
+        }
+    }
+
+    func useDemo() async {
+        await signOut()
+        service = InMemoryChoreScoreService.demo()
+    }
+
+    func leaveDemo() async {
+        guard let liveService else { return }
+        await signOut()
+        service = liveService
+        isAuthenticated = await liveService.isAuthenticated()
+    }
+
+    func signOutAccount() async {
+        await service.signOutAccount()
+        await signOut()
+        isAuthenticated = await service.isAuthenticated()
     }
 
     // MARK: Session

@@ -51,10 +51,20 @@ struct SettingsView: View {
                 Button("Delete my account", role: .destructive) { confirmingDelete = true }
             }
 
-            Section {
-                Button("Switch demo profile") { Task { await model.signOut() } }
-            } footer: {
-                Text("Demo build. Data lives only on this device and resets when the app restarts.")
+            if model.service.isDemo {
+                Section {
+                    Button("Switch demo profile") { Task { await model.signOut() } }
+                    if model.hasLiveBackend {
+                        Button("Back to my account") { Task { await model.leaveDemo() } }
+                    }
+                } footer: {
+                    Text("Sample data. It lives only on this device and resets when the app restarts.")
+                }
+            } else {
+                Section {
+                    Button("Switch board") { Task { await model.signOut() } }
+                    Button("Sign out") { Task { await model.signOutAccount() } }
+                }
             }
         }
         .navigationTitle("Settings")

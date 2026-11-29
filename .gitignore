@@ -9,3 +9,7 @@ DerivedData/
 .env
 .env.*
 !.env.example
+
+# Local Supabase keys (copy from apps/ios/SupabaseConfig.example.plist)
+apps/ios/ChoreScore/Config/SupabaseConfig.plist
+supabase/.temp/

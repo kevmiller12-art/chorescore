@@ -3,9 +3,10 @@
 **Do more. Earn more. Live more.** A rewards platform powered by real-life accomplishments.
 
 This repository follows the *Chore Score Master Brand and Product Blueprint v1.0* (November 2026).
-Milestone in progress: the native iOS app running the full P0 loop on **demo data**
-(assign → submit → approve → points → request reward → reserve → approve/debit → fulfill).
-The Supabase backend and the web portal come next.
+The native iOS app runs the full P0 loop
+(assign → submit → approve → points → request reward → reserve → approve/debit → fulfill)
+on sample data, or on a live Supabase backend with real accounts and syncing.
+The web portal comes next.
 
 ## Layout
 
@@ -13,6 +14,8 @@ The Supabase backend and the web portal come next.
 |------|------------|
 | `apps/ios/` | SwiftUI app (iOS 17+). Xcode project is generated from `project.yml`. |
 | `packages/ChoreScoreKit/` | Domain models, permissions, the `ChoreScoreService` boundary, the in-memory demo backend, and tests. |
+| `packages/ChoreScoreSupabase/` | The live backend: `ChoreScoreService` on Supabase (email code sign-in, child device pairing). |
+| `supabase/` | Database migrations (schema, row-level security, RPCs) and SQL tests. |
 | `packages/design-tokens/` | Canonical brand tokens shared by iOS and (later) web. |
 | `docs/` | Architecture, roadmap (including couples mode) and decision log. |
 
@@ -49,5 +52,6 @@ xcodebuild -scheme ChoreScore -destination 'platform=iOS Simulator,name=iPhone 1
 ## Status
 
 - Built and verified: see the latest notes in `docs/DECISIONS.md`.
-- Not yet: Supabase backend, real sign-in (Apple/email), push notifications, web portal, P1 gamification.
+- Live backend: see `docs/BACKEND_SETUP.md`. Without `SupabaseConfig.plist` the app uses sample data.
+- Not yet: Sign in with Apple, account deletion edge function, push notifications, web portal, P1 gamification.
 - Brand assets (wordmark, icon) are provisional, as the blueprint states.

@@ -6,6 +6,13 @@ struct TeamView: View {
     @State private var showingInvite = false
     @State private var showingChild = false
     @State private var removing: Member?
+    @State private var pairingCode: PairingCode?
+
+    struct PairingCode: Identifiable {
+        let id = UUID()
+        let name: String
+        let code: String
+    }
 
     var body: some View {
         NavigationStack {
@@ -23,6 +30,14 @@ struct TeamView: View {
                         .swipeActions {
                             if canRemove(member) {
                                 Button("Remove", role: .destructive) { removing = member }
+                            }
+                            if member.isChild && model.isAdmin && !model.service.isDemo {
+                                Button("Connect device") { connect(member) }.tint(CS.Palette.violet)
+                            }
+                        }
+                        .contextMenu {
+                            if member.isChild && model.isAdmin && !model.service.isDemo {
+                                Button("Connect a device", systemImage: "iphone.and.arrow.forward") { connect(member) }
                             }
                         }
                     }
@@ -60,6 +75,21 @@ struct TeamView: View {
             .refreshable { await model.refresh() }
             .sheet(isPresented: $showingInvite) { InviteView() }
             .sheet(isPresented: $showingChild) { AddChildView() }
+            .sheet(item: $pairingCode) { pairing in
+                VStack(spacing: CS.Space.l) {
+                    Text("Connect \(pairing.name)'s device").font(.title2.bold())
+                    Text(pairing.code)
+                        .font(.system(size: 44, weight: .heavy, design: .rounded).monospacedDigit())
+                        .tracking(6)
+                        .textSelection(.enabled)
+                    Text("On their device, open Chore Score, tap \"I'm a kid and I have a code from my parent\", and enter this code. It works once and expires in 15 minutes.")
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(CS.muted)
+                    Button("Done") { pairingCode = nil }.buttonStyle(.csPrimary)
+                }
+                .padding(CS.Space.xl)
+                .presentationDetents([.medium])
+            }
             .confirmationDialog("Remove \(removing?.displayName ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                                 titleVisibility: .visible) {
                 Button("Remove", role: .destructive) {
@@ -69,6 +99,14 @@ struct TeamView: View {
                 }
             } message: {
                 Text("Their open tasks are canceled. Approved history and points stay in the audit trail.")
+            }
+        }
+    }
+
+    private func connect(_ member: Member) {
+        Task {
+            if let code = await model.perform({ try await model.service.createChildPairingCode(childID: member.id) }) {
+                pairingCode = PairingCode(name: member.displayName, code: code)
             }
         }
     }
@@ -85,9 +123,27 @@ struct InviteView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var email = ""
     @State private var role: MemberRole = .adult
+    @State private var created: Invitation?
 
     var body: some View {
         NavigationStack {
+            if let created, let code = created.shareCode {
+                VStack(alignment: .leading, spacing: CS.Space.l) {
+                    Text("Invite ready").font(.title2.bold())
+                    Text("Send this code to \(created.email). They sign in with that email, tap Join with an invite code, and paste it. It expires in 7 days.")
+                        .foregroundStyle(CS.muted)
+                    Text(code).font(.callout.monospaced()).textSelection(.enabled).padding(CS.Space.m)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(CS.surface, in: RoundedRectangle(cornerRadius: CS.Radius.button))
+                    ShareLink(item: "Join my Chore Score board! Sign in with \(created.email) and use this invite code: \(code)") {
+                        Label("Share invite", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.csPrimary)
+                    Button("Done") { dismiss() }.buttonStyle(.csSecondary)
+                    Spacer()
+                }
+                .padding(CS.Space.xl)
+            } else {
             Form {
                 Section {
                     TextField("Email", text: $email)
@@ -100,7 +156,7 @@ struct InviteView: View {
                         Text("Co-admin").tag(MemberRole.coAdmin)
                     }
                 } footer: {
-                    Text("Invites expire after 7 days and only work for this email address. In the demo, no email is sent.")
+                    Text("Invites expire after 7 days and only work for this email address. You'll get a code to share.")
                 }
             }
             .navigationTitle("Invite an adult")
@@ -108,15 +164,14 @@ struct InviteView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Send") {
+                    Button("Create") {
                         Task {
-                            if await model.perform(success: "Invite created.", { try await model.service.inviteAdult(email: email, role: role) }) != nil {
-                                dismiss()
-                            }
+                            created = await model.perform(success: "Invite created.", { try await model.service.inviteAdult(email: email, role: role) })
                         }
                     }
                     .disabled(email.isEmpty)
                 }
+            }
             }
         }
     }

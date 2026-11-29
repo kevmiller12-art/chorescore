@@ -116,8 +116,21 @@ public struct Invitation: Identifiable, Codable, Hashable, Sendable {
     public var createdAt: Date
     public var expiresAt: Date
     public var revoked: Bool
+    /// The code to share with the invitee. Only returned once, when the invite is created.
+    public var shareCode: String? = nil
 
     public var isExpired: Bool { Date() > expiresAt }
+
+    public init(id: UUID, householdID: UUID, email: String, role: MemberRole, createdAt: Date, expiresAt: Date, revoked: Bool, shareCode: String? = nil) {
+        self.id = id
+        self.householdID = householdID
+        self.email = email
+        self.role = role
+        self.createdAt = createdAt
+        self.expiresAt = expiresAt
+        self.revoked = revoked
+        self.shareCode = shareCode
+    }
 }
 
 // MARK: - Tasks (sections 08 and 09)
@@ -237,6 +250,18 @@ public struct TaskAssignment: Identifiable, Codable, Hashable, Sendable {
     public var endDate: Date?
     public var pointsOverride: Int?
     public var isActive: Bool
+
+    public init(id: UUID, householdID: UUID, templateID: UUID, assigneeID: UUID, recurrence: Recurrence, startDate: Date, endDate: Date?, pointsOverride: Int?, isActive: Bool) {
+        self.id = id
+        self.householdID = householdID
+        self.templateID = templateID
+        self.assigneeID = assigneeID
+        self.recurrence = recurrence
+        self.startDate = startDate
+        self.endDate = endDate
+        self.pointsOverride = pointsOverride
+        self.isActive = isActive
+    }
 }
 
 public enum TaskStatus: String, Codable, CaseIterable, Sendable {
@@ -260,6 +285,12 @@ public struct ChecklistItem: Codable, Hashable, Sendable, Identifiable {
     public var id: Int
     public var title: String
     public var done: Bool
+
+    public init(id: Int, title: String, done: Bool) {
+        self.id = id
+        self.title = title
+        self.done = done
+    }
 }
 
 /// A single dated instance of an assignment. Title, points and rules are snapshotted at creation.
@@ -285,6 +316,29 @@ public struct TaskOccurrence: Identifiable, Codable, Hashable, Sendable {
     public var reviewerID: UUID?
     public var version: Int
     public var history: [TaskHistoryEntry]
+
+    public init(id: UUID, householdID: UUID, assignmentID: UUID, occurrenceKey: String, title: String, details: String, category: TaskCategory, points: Int, approvalPolicy: ApprovalPolicy, assigneeID: UUID, dueAt: Date, status: TaskStatus, checklist: [ChecklistItem], note: String?, returnReason: String?, submittedAt: Date?, reviewedAt: Date?, reviewerID: UUID?, version: Int, history: [TaskHistoryEntry]) {
+        self.id = id
+        self.householdID = householdID
+        self.assignmentID = assignmentID
+        self.occurrenceKey = occurrenceKey
+        self.title = title
+        self.details = details
+        self.category = category
+        self.points = points
+        self.approvalPolicy = approvalPolicy
+        self.assigneeID = assigneeID
+        self.dueAt = dueAt
+        self.status = status
+        self.checklist = checklist
+        self.note = note
+        self.returnReason = returnReason
+        self.submittedAt = submittedAt
+        self.reviewedAt = reviewedAt
+        self.reviewerID = reviewerID
+        self.version = version
+        self.history = history
+    }
 }
 
 public struct TaskHistoryEntry: Codable, Hashable, Sendable, Identifiable {
@@ -293,6 +347,14 @@ public struct TaskHistoryEntry: Codable, Hashable, Sendable, Identifiable {
     public var actorID: UUID
     public var status: TaskStatus
     public var message: String?
+
+    public init(id: UUID, at: Date, actorID: UUID, status: TaskStatus, message: String?) {
+        self.id = id
+        self.at = at
+        self.actorID = actorID
+        self.status = status
+        self.message = message
+    }
 }
 
 public enum ReviewDecision: Codable, Hashable, Sendable {
@@ -334,6 +396,19 @@ public struct PointEvent: Identifiable, Codable, Hashable, Sendable {
     public var actorID: UUID
     public var createdAt: Date
     public var memo: String
+
+    public init(id: UUID, householdID: UUID, memberID: UUID, type: PointEventType, postedDelta: Int, reservedDelta: Int, sourceID: String, actorID: UUID, createdAt: Date, memo: String) {
+        self.id = id
+        self.householdID = householdID
+        self.memberID = memberID
+        self.type = type
+        self.postedDelta = postedDelta
+        self.reservedDelta = reservedDelta
+        self.sourceID = sourceID
+        self.actorID = actorID
+        self.createdAt = createdAt
+        self.memo = memo
+    }
 }
 
 public struct WalletSummary: Codable, Hashable, Sendable {
@@ -460,6 +535,22 @@ public struct Redemption: Identifiable, Codable, Hashable, Sendable {
     public var decisionNote: String?
     public var fulfilledAt: Date?
     public var version: Int
+
+    public init(id: UUID, householdID: UUID, rewardID: UUID, memberID: UUID, rewardName: String, costSnapshot: Int, status: RedemptionStatus, requestedAt: Date, decidedAt: Date?, deciderID: UUID?, decisionNote: String?, fulfilledAt: Date?, version: Int) {
+        self.id = id
+        self.householdID = householdID
+        self.rewardID = rewardID
+        self.memberID = memberID
+        self.rewardName = rewardName
+        self.costSnapshot = costSnapshot
+        self.status = status
+        self.requestedAt = requestedAt
+        self.decidedAt = decidedAt
+        self.deciderID = deciderID
+        self.decisionNote = decisionNote
+        self.fulfilledAt = fulfilledAt
+        self.version = version
+    }
 }
 
 // MARK: - Notifications and audit
@@ -470,6 +561,14 @@ public struct InboxItem: Identifiable, Codable, Hashable, Sendable {
     public var message: String
     public var createdAt: Date
     public var readAt: Date?
+
+    public init(id: UUID, memberID: UUID, message: String, createdAt: Date, readAt: Date?) {
+        self.id = id
+        self.memberID = memberID
+        self.message = message
+        self.createdAt = createdAt
+        self.readAt = readAt
+    }
 }
 
 public struct AuditEvent: Identifiable, Codable, Hashable, Sendable {
@@ -479,4 +578,13 @@ public struct AuditEvent: Identifiable, Codable, Hashable, Sendable {
     public var action: String
     public var entityID: String
     public var at: Date
+
+    public init(id: UUID, householdID: UUID, actorID: UUID, action: String, entityID: String, at: Date) {
+        self.id = id
+        self.householdID = householdID
+        self.actorID = actorID
+        self.action = action
+        self.entityID = entityID
+        self.at = at
+    }
 }

@@ -8,6 +8,7 @@ final class CoreLoopUITests: XCTestCase {
 
     func testAdminCanApprovePendingTask() {
         let app = XCUIApplication()
+        app.launchArguments = ["-useDemoData"]
         app.launch()
 
         app.buttons["Sign in as Alex, Owner"].tap()
@@ -23,6 +24,7 @@ final class CoreLoopUITests: XCTestCase {
 
     func testChildSeesNoAdminControls() {
         let app = XCUIApplication()
+        app.launchArguments = ["-useDemoData"]
         app.launch()
         app.buttons["Sign in as Sam, Child"].tap()
         XCTAssertTrue(app.staticTexts["AVAILABLE SCOREPOINTS"].waitForExistence(timeout: 5))

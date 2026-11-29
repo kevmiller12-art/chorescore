@@ -40,6 +40,40 @@ public actor InMemoryChoreScoreService: ChoreScoreService {
         InMemoryChoreScoreService(store: DemoSeed.makeStore(now: now()), now: now)
     }
 
+    // MARK: - Account (not available in the demo)
+
+    public nonisolated var isDemo: Bool { true }
+
+    public func isAuthenticated() async -> Bool { true }
+
+    public func sendEmailCode(to email: String) async throws {
+        throw ChoreScoreError.validation("Sign-in isn't available in the demo.")
+    }
+
+    public func verifyEmailCode(email: String, code: String) async throws {
+        throw ChoreScoreError.validation("Sign-in isn't available in the demo.")
+    }
+
+    public func pairChildDevice(code: String) async throws -> Member {
+        throw ChoreScoreError.validation("Device pairing isn't available in the demo.")
+    }
+
+    public func acceptInvitation(code: String, displayName: String) async throws -> Member {
+        throw ChoreScoreError.validation("Invites aren't available in the demo.")
+    }
+
+    public func createChildPairingCode(childID: UUID) async throws -> String {
+        let me = try actor()
+        guard me.role.isAdmin, store.members.contains(where: { $0.id == childID && $0.householdID == me.householdID && $0.isChild }) else {
+            throw ChoreScoreError.forbidden("Only a guardian can connect a child's device.")
+        }
+        return "12345678"
+    }
+
+    public func signOutAccount() async {
+        sessionMemberID = nil
+    }
+
     // MARK: - Session
 
     public func demoProfiles() async -> [DemoProfile] {
@@ -123,7 +157,8 @@ public actor InMemoryChoreScoreService: ChoreScoreService {
         guard !open.contains(where: { $0.email == trimmed }) else { throw ChoreScoreError.conflict("There's already an open invite for that email.") }
         guard open.count < 20 else { throw ChoreScoreError.rateLimited }
         let invitation = Invitation(id: UUID(), householdID: me.householdID, email: trimmed, role: role,
-                                    createdAt: now(), expiresAt: now().addingTimeInterval(7 * 86_400), revoked: false)
+                                    createdAt: now(), expiresAt: now().addingTimeInterval(7 * 86_400), revoked: false,
+                                    shareCode: "DEMO-INVITE")
         store.invitations.append(invitation)
         audit(me.householdID, me.id, "invitation.create", invitation.id.uuidString)
         return invitation

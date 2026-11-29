@@ -58,7 +58,13 @@ struct WelcomeView: View {
 
                     Button("Start a new board") { showingSetup = true }
                         .buttonStyle(.csPrimary)
-                        .padding(.bottom, CS.Space.xxl)
+                    if model.hasLiveBackend {
+                        Button("Back to sign in") { Task { await model.leaveDemo() } }
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(CS.Palette.lime)
+                            .frame(maxWidth: .infinity)
+                    }
+                    Color.clear.frame(height: CS.Space.xxl)
                 }
                 .padding(.horizontal, CS.Space.xl)
             }

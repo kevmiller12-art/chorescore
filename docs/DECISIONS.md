@@ -13,11 +13,16 @@ Traceability: Chore Score Master Brand and Product Blueprint v1.0 (Nov 2026).
 | 8 | 2026-11-29 | Reward goal stored on device for now (P1 feature, kept small). | Proposed |
 | 5 | 2026-11-29 | Dark-mode tints for success/error/reward in tokens.json are proposals pending contrast checks. | Proposed |
 | 9 | 2026-11-29 | Couples mode with partner offers and an opt-in, non-explicit "After Dark" pack is planned for M3 (docs/ROADMAP.md). Model hooks added now. Not in the MVP. | Approved by Kevin |
+| 10 | 2026-11-29 | Live backend = Supabase. Clients read via row-level security; every write is a SECURITY DEFINER RPC with permission, version and idempotency checks. Points live in an append-only ledger. | Approved by Kevin (chose real accounts and syncing) |
+| 11 | 2026-11-29 | Adults sign in with a 6-digit email code. Child devices sign in anonymously and redeem a single-use 8-digit pairing code from a parent (15 minutes), so no child email is collected. Sign in with Apple later. | Proposed |
+| 12 | 2026-11-29 | Adult invites are share codes bound to the invited email (hash stored, 7-day expiry). Email delivery of invites waits for custom SMTP. | Proposed |
 
 ## Verification log
 
 - 2026-11-29, Kevin's MacBook Pro, Xcode 27.2, iOS 27.2 simulator (iPhone 18 Pro), XcodeGen 2.49.0:
   `swift test` in packages/ChoreScoreKit: 19 passed. `xcodegen generate` then `xcodebuild ... build`: succeeded.
   `xcodebuild ... test`: 2 UI tests and 19 package tests passed. App launched in the simulator. No code changes needed.
+
+- 2026-11-29, cloud Postgres 16 with a local auth shim: `scripts/test-backend.sh` ran 62 SQL checks plus an 8-way concurrency test, all passed. Swift Supabase layer not yet compiled.
 
 Open owner items from blueprint section 31: launch geography, child age bands, consent provider, legal entity, domain, support contact, Apple Developer account, photo proof.

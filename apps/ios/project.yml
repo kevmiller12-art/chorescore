@@ -8,6 +8,8 @@ options:
 packages:
   ChoreScoreKit:
     path: ../../packages/ChoreScoreKit
+  ChoreScoreSupabase:
+    path: ../../packages/ChoreScoreSupabase
 targets:
   ChoreScore:
     type: application
@@ -16,6 +18,7 @@ targets:
       - ChoreScore
     dependencies:
       - package: ChoreScoreKit
+      - package: ChoreScoreSupabase
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chorescore.app

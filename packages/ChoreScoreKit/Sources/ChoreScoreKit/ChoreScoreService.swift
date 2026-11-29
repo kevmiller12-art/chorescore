@@ -6,7 +6,20 @@ import Foundation
 /// a Supabase implementation will replace it without changing the screens. The actor is always derived from the
 /// signed-in session, never passed by the client.
 public protocol ChoreScoreService: Sendable {
-    // Session
+    /// True for the in-memory sample data, false for the live backend.
+    var isDemo: Bool { get }
+
+    // Account (live backend). The demo throws `validation` for these.
+    func isAuthenticated() async -> Bool
+    func sendEmailCode(to email: String) async throws
+    func verifyEmailCode(email: String, code: String) async throws
+    func pairChildDevice(code: String) async throws -> Member
+    func acceptInvitation(code: String, displayName: String) async throws -> Member
+    func createChildPairingCode(childID: UUID) async throws -> String
+    /// Signs out of the account entirely (live) or back to the profile picker (demo).
+    func signOutAccount() async
+
+    // Session: the boards (memberships) this account can open, and which one is open.
     func demoProfiles() async -> [DemoProfile]
     func signIn(memberID: UUID) async throws -> Member
     func signOut() async

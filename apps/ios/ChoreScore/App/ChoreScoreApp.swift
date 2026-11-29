@@ -1,9 +1,10 @@
 import SwiftUI
 import ChoreScoreKit
+import ChoreScoreSupabase
 
 @main
 struct ChoreScoreApp: App {
-    @State private var model = AppModel(service: InMemoryChoreScoreService.demo())
+    @State private var model = AppModel(service: ChoreScoreApp.makeService())
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -11,6 +12,7 @@ struct ChoreScoreApp: App {
             RootView()
                 .environment(model)
                 .tint(CS.reward)
+                .task { await model.bootstrap() }
                 .onChange(of: scenePhase) { _, phase in
                     // Keep data fresh when the app resumes.
                     if phase == .active { Task { await model.refresh() } }
@@ -19,15 +21,38 @@ struct ChoreScoreApp: App {
     }
 }
 
+extension ChoreScoreApp {
+    /// Live backend when SupabaseConfig.plist is bundled (see docs/BACKEND_SETUP.md), otherwise sample data.
+    /// UI tests always use sample data.
+    static func makeService() -> any ChoreScoreService {
+        if ProcessInfo.processInfo.arguments.contains("-useDemoData") { return InMemoryChoreScoreService.demo() }
+        guard let url = Bundle.main.url(forResource: "SupabaseConfig", withExtension: "plist"),
+              let data = try? Data(contentsOf: url),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String],
+              let address = plist["SUPABASE_URL"], let endpoint = URL(string: address),
+              let key = plist["SUPABASE_ANON_KEY"], !key.isEmpty, !address.contains("YOUR-PROJECT") else {
+            return InMemoryChoreScoreService.demo()
+        }
+        return SupabaseChoreScoreService(url: endpoint, anonKey: key)
+    }
+}
+
 struct RootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         ZStack(alignment: .top) {
-            if model.isSignedIn {
+            if model.isBootstrapping && !model.service.isDemo {
+                ZStack {
+                    CS.Palette.navy.ignoresSafeArea()
+                    Wordmark(size: 34)
+                }
+            } else if model.isSignedIn {
                 MainTabView()
-            } else {
+            } else if model.service.isDemo {
                 WelcomeView()
+            } else {
+                AccountWelcomeView()
             }
             if let toast = model.toast {
                 ToastView(toast: toast)
