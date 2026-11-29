@@ -25,5 +25,6 @@ Traceability: Chore Score Master Brand and Product Blueprint v1.0 (Nov 2026).
   `xcodebuild ... test`: 2 UI tests and 19 package tests passed. App launched in the simulator. No code changes needed.
 
 - 2026-11-29, cloud Postgres 16 with a local auth shim: `scripts/test-backend.sh` ran 62 SQL checks plus an 8-way concurrency test, all passed. Swift Supabase layer not yet compiled.
+- 2026-11-29, Kevin's Mac: ChoreScoreSupabase built against supabase-swift 2.55.8 (one fix: public DemoProfile init). UI tests 2/2 and package tests 19/19 passed. Migrations applied to the hosted project through the SQL Editor; Gmail SMTP configured; live email-code sign-in worked in the simulator.
 
 Open owner items from blueprint section 31: launch geography, child age bands, consent provider, legal entity, domain, support contact, Apple Developer account, photo proof.
