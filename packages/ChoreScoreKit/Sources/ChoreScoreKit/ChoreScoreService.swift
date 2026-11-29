@@ -77,4 +77,9 @@ public struct DemoProfile: Identifiable, Hashable, Sendable {
     public var member: Member
     public var householdName: String
     public var id: UUID { member.id }
+
+    public init(member: Member, householdName: String) {
+        self.member = member
+        self.householdName = householdName
+    }
 }
