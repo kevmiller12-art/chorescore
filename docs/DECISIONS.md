@@ -16,6 +16,7 @@ Traceability: Chore Score Master Brand and Product Blueprint v1.0 (Nov 2026).
 | 10 | 2026-11-29 | Live backend = Supabase. Clients read via row-level security; every write is a SECURITY DEFINER RPC with permission, version and idempotency checks. Points live in an append-only ledger. | Approved by Kevin (chose real accounts and syncing) |
 | 11 | 2026-11-29 | Adults sign in with a 6-digit email code. Child devices sign in anonymously and redeem a single-use 8-digit pairing code from a parent (15 minutes), so no child email is collected. Sign in with Apple later. | Proposed |
 | 12 | 2026-11-29 | Adult invites are share codes bound to the invited email (hash stored, 7-day expiry). Email delivery of invites waits for custom SMTP. | Proposed |
+| 13 | 2026-11-29 | Sign-in emails sent through Kevin's Gmail (custom SMTP with an app password) so Supabase templates can show the 6-digit code. Swap to a branded sender (e.g. Resend with a verified domain) before launch. | Approved by Kevin |
 
 ## Verification log
 
