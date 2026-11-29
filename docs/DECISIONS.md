@@ -14,4 +14,10 @@ Traceability: Chore Score Master Brand and Product Blueprint v1.0 (Nov 2026).
 | 5 | 2026-11-29 | Dark-mode tints for success/error/reward in tokens.json are proposals pending contrast checks. | Proposed |
 | 9 | 2026-11-29 | Couples mode with partner offers and an opt-in, non-explicit "After Dark" pack is planned for M3 (docs/ROADMAP.md). Model hooks added now. Not in the MVP. | Approved by Kevin |
 
+## Verification log
+
+- 2026-11-29, Kevin's MacBook Pro, Xcode 27.2, iOS 27.2 simulator (iPhone 18 Pro), XcodeGen 2.49.0:
+  `swift test` in packages/ChoreScoreKit: 19 passed. `xcodegen generate` then `xcodebuild ... build`: succeeded.
+  `xcodebuild ... test`: 2 UI tests and 19 package tests passed. App launched in the simulator. No code changes needed.
+
 Open owner items from blueprint section 31: launch geography, child age bands, consent provider, legal entity, domain, support contact, Apple Developer account, photo proof.

@@ -2,7 +2,7 @@
 
 | Phase | Scope | Status |
 |-------|-------|--------|
-| M1 | iOS P0 loop on demo data (this build) | Written, awaiting first compile |
+| M1 | iOS P0 loop on demo data (this build) | Built and tested on Xcode 27.2, 2026-11-29 |
 | M2 | Supabase backend: auth (Apple/email), RLS, ledger RPCs, real sync across devices | Next |
 | M3 | Couples mode (below), push notifications, account deletion flow | After M2 |
 | M4 | Web portal and public site, P1 gamification (streaks, badges, goals) | Later |
